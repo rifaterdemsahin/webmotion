@@ -19,6 +19,9 @@
       --agent-2: #34d399;
       --agent-dim: rgba(168, 85, 247, 0.16);
       --agent-glow: rgba(168, 85, 247, 0.48);
+      --hybrid: #f59e0b;
+      --hybrid-dim: rgba(245, 158, 11, 0.16);
+      --hybrid-glow: rgba(245, 158, 11, 0.45);
       --danger: #fb7185;
       --warn: #fbbf24;
       --radius: 18px;
@@ -158,6 +161,11 @@
       filter: drop-shadow(0 0 22px var(--agent-glow));
     }
 
+    .word-hybrid {
+      color: var(--hybrid);
+      text-shadow: 0 0 24px var(--hybrid-glow);
+    }
+
     .subtitle {
       max-width: 680px;
       margin: 0 auto 24px;
@@ -262,12 +270,12 @@
     /* Split Simulation Arena */
     .arena {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
-      margin-bottom: 34px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 1080px) {
       .arena {
         grid-template-columns: 1fr;
       }
@@ -277,13 +285,13 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 20px;
       backdrop-filter: blur(14px);
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .panel.bot-panel {
@@ -292,6 +300,10 @@
 
     .panel.agent-panel {
       border-top: 3px solid var(--agent);
+    }
+
+    .panel.hybrid-panel {
+      border-top: 3px solid var(--hybrid);
     }
 
     .panel-header {
@@ -328,6 +340,12 @@
       background: var(--agent-dim);
       color: #d8b4fe;
       border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+
+    .tag-hybrid {
+      background: var(--hybrid-dim);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.42);
     }
 
     /* SVG Motion Stage */
@@ -408,6 +426,39 @@
       filter: drop-shadow(0 0 14px var(--agent-glow));
     }
 
+    .node-box.active-hybrid {
+      stroke: var(--hybrid);
+      fill: rgba(245, 158, 11, 0.18);
+      filter: drop-shadow(0 0 12px var(--hybrid-glow));
+    }
+
+    .hybrid-link {
+      stroke: rgba(245, 158, 11, 0.45);
+      stroke-width: 2.6;
+      stroke-dasharray: 7 7;
+      fill: none;
+      animation: dashFlow 1.7s linear infinite;
+    }
+
+    .svg-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSlow 9s linear infinite;
+    }
+
+    .svg-float {
+      animation: floatY 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatY {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-5px); }
+    }
+
     .node-label {
       fill: #e2e8f0;
       font-size: 11px;
@@ -468,6 +519,53 @@
     .badge-err { background: rgba(251, 113, 133, 0.2); color: #fda4af; }
     .badge-think { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
     .badge-rule { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-hybrid { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    /* 3-Way Comparison Table */
+    .compare-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      margin-bottom: 36px;
+      backdrop-filter: blur(14px);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.92rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-table tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .col-dim { color: #f8fafc; font-weight: 600; width: 18%; }
+    .col-bot { color: #bae6fd; }
+    .col-agent { color: #e9d5ff; }
+    .col-hybrid { color: #fde68a; }
 
     /* Comparison Matrix */
     .section-title {
@@ -554,7 +652,7 @@
 
     .quiz-options {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -637,10 +735,10 @@
   <main class="container">
     <section class="hero">
       <div class="pill"><span class="dot"></span> Interactive AI Web Motion Explainer</div>
-      <h1>What is a <span class="word-bot">Bot</span> vs. an <span class="word-agent">AI Agent</span>?</h1>
+      <h1><span class="word-bot">Traditional Bot</span> vs. <span class="word-agent">AI Agent</span> vs. <span class="word-hybrid">AI-Enabled Bot</span></h1>
       <p class="subtitle">
-        A <strong>Bot</strong> follows a fixed script (<em>if X, then Y</em>). An <strong>AI Agent</strong> perceives a goal,
-        reasons through uncertainty, uses tools, and adapts its plan in a loop. Pick a scenario below to watch both in motion.
+        🤖 A <strong>Traditional Bot</strong> follows a fixed script. 🧠 An <strong>AI Agent</strong> reasons and adapts autonomously in a loop.
+        ✨🤖 An <strong>AI-Enabled Bot</strong> blends both — using AI to understand language inside a guardrailed workflow.
       </p>
 
       <div class="controls-bar" role="group" aria-label="Simulation scenarios">
@@ -674,41 +772,46 @@
             <!-- Fallback branch -->
             <path class="track-line" d="M 175 110 Q 175 175 295 175" stroke-dasharray="4 4" />
 
+            <!-- Decorative spinning gear -->
+            <text class="svg-spin" x="179" y="50" font-size="18" text-anchor="middle">⚙️</text>
+            <text x="238" y="102" font-size="11" fill="#38bdf8" text-anchor="middle">➜</text>
+            <text x="355" y="102" font-size="11" fill="#38bdf8" text-anchor="middle">➜</text>
+
             <!-- Nodes -->
             <g id="bot-n1">
-              <rect class="node-box" x="20" y="84" width="76" height="52" rx="10" />
-              <text class="node-label" x="58" y="106">Trigger</text>
+              <rect class="node-box" x="18" y="82" width="80" height="56" rx="10" />
+              <text class="node-label" x="58" y="102">🔑 Trigger</text>
               <text class="node-sub" x="58" y="122">Keyword</text>
             </g>
 
             <g id="bot-n2">
-              <rect class="node-box" x="137" y="84" width="84" height="52" rx="10" />
-              <text class="node-label" x="179" y="106">If / Else</text>
+              <rect class="node-box" x="135" y="82" width="88" height="56" rx="10" />
+              <text class="node-label" x="179" y="102">🔀 If / Else</text>
               <text class="node-sub" x="179" y="122">Fixed Tree</text>
             </g>
 
             <g id="bot-n3">
-              <rect class="node-box" x="256" y="84" width="84" height="52" rx="10" />
-              <text class="node-label" x="298" y="106">Template</text>
+              <rect class="node-box" x="254" y="82" width="88" height="56" rx="10" />
+              <text class="node-label" x="298" y="102">📄 Template</text>
               <text class="node-sub" x="298" y="122">Canned Reply</text>
             </g>
 
             <g id="bot-n4">
-              <rect class="node-box" x="372" y="84" width="72" height="52" rx="10" />
-              <text class="node-label" x="408" y="106">Done</text>
+              <rect class="node-box" x="370" y="82" width="76" height="56" rx="10" />
+              <text class="node-label" x="408" y="102">🏁 Done</text>
               <text class="node-sub" x="408" y="122">No Memory</text>
             </g>
 
             <g id="bot-err">
-              <rect class="node-box" x="248" y="150" width="118" height="46" rx="10" />
-              <text class="node-label" x="307" y="169">Fallback</text>
-              <text class="node-sub" x="307" y="184">"I didn't understand"</text>
+              <rect class="node-box" x="242" y="150" width="132" height="48" rx="10" />
+              <text class="node-label" x="308" y="169">🚧 Fallback</text>
+              <text class="node-sub" x="308" y="185">"I didn't understand"</text>
             </g>
 
             <!-- Animated Signal Packet -->
             <g id="botPacket" class="packet" style="transform: translate(58px, 110px)">
-              <circle r="9" fill="#38bdf8" opacity="0.28" />
-              <circle r="5" fill="#38bdf8" />
+              <circle r="13" fill="#38bdf8" opacity="0.22" />
+              <text y="4" font-size="14" text-anchor="middle">🤖</text>
             </g>
           </svg>
         </div>
@@ -735,74 +838,163 @@
             <path class="agent-link" d="M 230 98 L 155 135" />
             <path class="agent-link" d="M 230 98 L 305 135" />
 
+            <!-- Orbiting ring & floating tool emojis -->
+            <circle class="svg-spin" cx="230" cy="100" r="36" fill="none" stroke="rgba(168,85,247,0.35)" stroke-width="1.5" stroke-dasharray="5 6" />
+            <text class="svg-float" x="230" y="34" font-size="14" text-anchor="middle">🔍 💻 📧</text>
+
             <!-- Center Brain -->
             <g id="agent-brain">
-              <rect class="node-box" x="182" y="76" width="96" height="48" rx="14" />
-              <text class="node-label" x="230" y="96">LLM Brain</text>
+              <rect class="node-box" x="178" y="76" width="104" height="48" rx="14" />
+              <text class="node-label" x="230" y="96">🧠 LLM Brain</text>
               <text class="node-sub" x="230" y="112">Reason &amp; Plan</text>
             </g>
 
             <!-- Outer Loop Nodes -->
             <g id="agent-perceive">
-              <rect class="node-box" x="50" y="42" width="84" height="44" rx="10" />
-              <text class="node-label" x="92" y="60">Perceive</text>
-              <text class="node-sub" x="92" y="75">Context</text>
+              <rect class="node-box" x="44" y="42" width="94" height="46" rx="10" />
+              <text class="node-label" x="91" y="60">👁️ Perceive</text>
+              <text class="node-sub" x="91" y="76">Context</text>
             </g>
 
             <g id="agent-tools">
-              <rect class="node-box" x="326" y="42" width="88" height="44" rx="10" />
-              <text class="node-label" x="370" y="60">Use Tools</text>
-              <text class="node-sub" x="370" y="75">APIs / Search</text>
+              <rect class="node-box" x="322" y="42" width="96" height="46" rx="10" />
+              <text class="node-label" x="370" y="60">🛠️ Use Tools</text>
+              <text class="node-sub" x="370" y="76">APIs / Search</text>
             </g>
 
             <g id="agent-act">
-              <rect class="node-box" x="288" y="150" width="92" height="44" rx="10" />
-              <text class="node-label" x="334" y="168">Act &amp; Adapt</text>
-              <text class="node-sub" x="334" y="183">Retry / Pivot</text>
+              <rect class="node-box" x="284" y="150" width="100" height="46" rx="10" />
+              <text class="node-label" x="334" y="168">🚀 Act &amp; Adapt</text>
+              <text class="node-sub" x="334" y="184">Retry / Pivot</text>
             </g>
 
             <g id="agent-memory">
-              <rect class="node-box" x="80" y="150" width="92" height="44" rx="10" />
-              <text class="node-label" x="126" y="168">Reflect</text>
-              <text class="node-sub" x="126" y="183">Memory</text>
+              <rect class="node-box" x="76" y="150" width="96" height="46" rx="10" />
+              <text class="node-label" x="124" y="168">💾 Reflect</text>
+              <text class="node-sub" x="124" y="184">Memory</text>
             </g>
 
             <!-- Animated Agent Pulse -->
             <g id="agentPacket" class="packet" style="transform: translate(92px, 64px)">
-              <circle r="10" fill="#a855f7" opacity="0.32" />
-              <circle r="5.5" fill="#34d399" />
+              <circle r="14" fill="#a855f7" opacity="0.28" />
+              <text y="4" font-size="14" text-anchor="middle">⚡</text>
             </g>
           </svg>
         </div>
 
         <div class="log-box" id="agentLog"></div>
       </article>
+
+      <!-- AI-ENABLED BOT PANEL -->
+      <article class="panel hybrid-panel">
+        <div class="panel-header">
+          <div class="panel-title">✨🤖 AI-Enabled Bot</div>
+          <span class="tag tag-hybrid">Hybrid / Guardrailed</span>
+        </div>
+
+        <div class="stage-box">
+          <svg class="stage-svg" viewBox="0 0 460 220" aria-label="AI-Enabled Bot hybrid pipeline animation">
+            <path class="track-line" d="M 55 110 L 175 110 L 295 110 L 405 110" />
+            <path class="hybrid-link" d="M 55 110 L 175 110 L 295 110 L 405 110" />
+            <!-- Escalation branch -->
+            <path class="track-line" d="M 295 110 Q 295 175 365 175" stroke-dasharray="4 4" />
+
+            <text class="svg-float" x="179" y="50" font-size="16" text-anchor="middle">✨📚</text>
+
+            <g id="hybrid-n1">
+              <rect class="node-box" x="18" y="82" width="80" height="56" rx="10" />
+              <text class="node-label" x="58" y="102">💬 Input</text>
+              <text class="node-sub" x="58" y="122">Free Text</text>
+            </g>
+
+            <g id="hybrid-n2">
+              <rect class="node-box" x="135" y="82" width="90" height="56" rx="10" />
+              <text class="node-label" x="180" y="102">✨ AI NLU</text>
+              <text class="node-sub" x="180" y="122">Intent + RAG</text>
+            </g>
+
+            <g id="hybrid-n3">
+              <rect class="node-box" x="252" y="82" width="92" height="56" rx="10" />
+              <text class="node-label" x="298" y="102">🔀 Guardrail</text>
+              <text class="node-sub" x="298" y="122">Fixed Flow</text>
+            </g>
+
+            <g id="hybrid-n4">
+              <rect class="node-box" x="370" y="82" width="76" height="56" rx="10" />
+              <text class="node-label" x="408" y="102">📤 Smart</text>
+              <text class="node-sub" x="408" y="122">AI Reply</text>
+            </g>
+
+            <g id="hybrid-esc">
+              <rect class="node-box" x="296" y="150" width="144" height="48" rx="10" />
+              <text class="node-label" x="368" y="169">🙋 Escalate</text>
+              <text class="node-sub" x="368" y="185">Hand off to Human</text>
+            </g>
+
+            <!-- Animated Hybrid Packet -->
+            <g id="hybridPacket" class="packet" style="transform: translate(58px, 110px)">
+              <circle r="13" fill="#f59e0b" opacity="0.26" />
+              <text y="4" font-size="14" text-anchor="middle">✨</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="log-box" id="hybridLog"></div>
+      </article>
     </section>
 
-    <!-- Core Differences Matrix -->
+    <!-- 3-Way Comparison Section -->
     <section>
-      <h2 class="section-title">⚡ Core Differences at a Glance</h2>
-      <div class="matrix">
-        <div class="trait-card">
-          <h3>1. Decision Logic</h3>
-          <div class="trait-row"><strong class="b">Bot:</strong> Pre-written rules &amp; decision trees.</div>
-          <div class="trait-row"><strong class="a">Agent:</strong> Dynamic reasoning with an LLM.</div>
-        </div>
-        <div class="trait-card">
-          <h3>2. Autonomy</h3>
-          <div class="trait-row"><strong class="b">Bot:</strong> Executes one scripted step at a time.</div>
-          <div class="trait-row"><strong class="a">Agent:</strong> Plans multi-step workflows on its own.</div>
-        </div>
-        <div class="trait-card">
-          <h3>3. Tool Usage</h3>
-          <div class="trait-row"><strong class="b">Bot:</strong> Hardcoded webhooks only.</div>
-          <div class="trait-row"><strong class="a">Agent:</strong> Picks &amp; calls APIs, browsers, or code dynamically.</div>
-        </div>
-        <div class="trait-card">
-          <h3>4. Error Handling</h3>
-          <div class="trait-row"><strong class="b">Bot:</strong> Breaks or shows a fallback message.</div>
-          <div class="trait-row"><strong class="a">Agent:</strong> Observes the error and tries another path.</div>
-        </div>
+      <h2 class="section-title">⚖️ Comparison of 3: Traditional Bot vs. AI Agent vs. AI-Enabled Bot</h2>
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="col-dim">Dimension</th>
+              <th class="col-bot">🤖 Traditional Bot</th>
+              <th class="col-agent">🧠 AI Agent</th>
+              <th class="col-hybrid">✨🤖 AI-Enabled Bot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-dim">🧩 Core Engine</td>
+              <td class="col-bot">Hardcoded rules &amp; decision trees (If/Else).</td>
+              <td class="col-agent">Autonomous LLM reasoning &amp; planning loop.</td>
+              <td class="col-hybrid">Fixed workflow with an AI/LLM step inside.</td>
+            </tr>
+            <tr>
+              <td class="col-dim">💬 Language</td>
+              <td class="col-bot">Exact keywords or button clicks only.</td>
+              <td class="col-agent">Full natural language, nuance &amp; intent.</td>
+              <td class="col-hybrid">Natural language NLU &amp; RAG doc lookup.</td>
+            </tr>
+            <tr>
+              <td class="col-dim">🧭 Autonomy</td>
+              <td class="col-bot">Zero — follows one pre-written script.</td>
+              <td class="col-agent">High — breaks goals into steps on its own.</td>
+              <td class="col-hybrid">Low–Medium — stays inside strict guardrails.</td>
+            </tr>
+            <tr>
+              <td class="col-dim">🛠️ Tool Use</td>
+              <td class="col-bot">Fixed, pre-wired webhooks only.</td>
+              <td class="col-agent">Dynamically chooses APIs, code, or search.</td>
+              <td class="col-hybrid">Calls only approved workflow actions.</td>
+            </tr>
+            <tr>
+              <td class="col-dim">🛟 Error Recovery</td>
+              <td class="col-bot">Fails with "I didn't understand that."</td>
+              <td class="col-agent">Observes failure, pivots &amp; retries.</td>
+              <td class="col-hybrid">Summarizes issue &amp; escalates to a human.</td>
+            </tr>
+            <tr>
+              <td class="col-dim">🎯 Best For</td>
+              <td class="col-bot">Simple FAQs, forms &amp; menu routing.</td>
+              <td class="col-agent">Complex, open-ended multi-step tasks.</td>
+              <td class="col-hybrid">Smart customer support &amp; guided workflows.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -840,9 +1032,17 @@
         },
         agent: {
           steps: [
-            { node: 'agent-perceive', pos: [92, 64], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Understands user intent: password recovery.' },
-            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Checks if user is already authenticated.' },
-            { node: 'agent-act', pos: [334, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Provides tailored reset link + 2FA tip.' }
+            { node: 'agent-perceive', pos: [91, 65], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: '👁️ Understands user intent: password recovery.' },
+            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: '🧠 Checks if user is already authenticated.' },
+            { node: 'agent-act', pos: [334, 173], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: '🚀 Provides tailored reset link + 2FA tip.' }
+          ]
+        },
+        hybrid: {
+          steps: [
+            { node: 'hybrid-n1', pos: [58, 110], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '💬 Accepts natural phrasing ("locked out of account").' },
+            { node: 'hybrid-n2', pos: [180, 110], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '✨ AI NLU classifies intent as "password_reset".' },
+            { node: 'hybrid-n3', pos: [298, 110], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '🔀 Routes into approved reset guardrail flow.' },
+            { node: 'hybrid-n4', pos: [408, 110], cls: 'active-hybrid', badge: ['OK', 'badge-ok'], text: '📤 Generates friendly, accurate reset instructions.' }
           ]
         }
       },
@@ -851,18 +1051,26 @@
         badge: 'Multi-Step Autonomous Goal',
         bot: {
           steps: [
-            { node: 'bot-n1', pos: [58, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: 'Received 3-part natural language goal.' },
-            { node: 'bot-n2', pos: [179, 110], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'No single rule matches flight + budget + email.' },
-            { node: 'bot-err', pos: [307, 173], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'Stopped: "Sorry, I can only help with one topic."' }
+            { node: 'bot-n1', pos: [58, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: '🔑 Received 3-part natural language goal.' },
+            { node: 'bot-n2', pos: [179, 110], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: '🔀 No single rule matches flight + budget + email.' },
+            { node: 'bot-err', pos: [308, 174], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: '🚧 Stopped: "Sorry, I can only help with one topic."' }
           ]
         },
         agent: {
           steps: [
-            { node: 'agent-perceive', pos: [92, 64], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Decomposes goal into 3 sub-tasks + budget constraint.' },
-            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Plans sequence: Search -> Filter -> Book -> Email.' },
-            { node: 'agent-tools', pos: [370, 64], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Calls Flight API ($840 found) & Calendar API.' },
-            { node: 'agent-act', pos: [334, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Books ticket and drafts confirmation email.' },
-            { node: 'agent-memory', pos: [126, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Stores itinerary in memory & notifies team.' }
+            { node: 'agent-perceive', pos: [91, 65], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: '👁️ Decomposes goal into 3 sub-tasks + budget constraint.' },
+            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: '🧠 Plans sequence: Search -> Filter -> Book -> Email.' },
+            { node: 'agent-tools', pos: [370, 65], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: '🛠️ Calls Flight API ($840 found) & Calendar API.' },
+            { node: 'agent-act', pos: [334, 173], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: '🚀 Books ticket and drafts confirmation email.' },
+            { node: 'agent-memory', pos: [124, 173], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: '💾 Stores itinerary in memory & notifies team.' }
+          ]
+        },
+        hybrid: {
+          steps: [
+            { node: 'hybrid-n1', pos: [58, 110], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '💬 Understands flight + budget + email request.' },
+            { node: 'hybrid-n2', pos: [180, 110], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '✨ Extracts entities: Tokyo, $900, team email.' },
+            { node: 'hybrid-n3', pos: [298, 110], cls: 'active-hybrid', badge: ['ERR', 'badge-err'], text: '🔀 Guardrail blocks autonomous booking & external email.' },
+            { node: 'hybrid-esc', pos: [368, 174], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '🙋 Hands off pre-filled summary to human travel desk.' }
           ]
         }
       },
@@ -871,17 +1079,25 @@
         badge: 'Unexpected Failure Recovery',
         bot: {
           steps: [
-            { node: 'bot-n1', pos: [58, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: 'Triggered fixed /get-q3-sales webhook.' },
-            { node: 'bot-n2', pos: [179, 110], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'HTTP 504 Timeout from primary DB.' },
-            { node: 'bot-err', pos: [307, 173], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'Crashed with unhandled error state.' }
+            { node: 'bot-n1', pos: [58, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: '🔑 Triggered fixed /get-q3-sales webhook.' },
+            { node: 'bot-n2', pos: [179, 110], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: '🔀 HTTP 504 Timeout from primary DB.' },
+            { node: 'bot-err', pos: [308, 174], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: '🚧 Crashed with unhandled error state.' }
           ]
         },
         agent: {
           steps: [
-            { node: 'agent-perceive', pos: [92, 64], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Goal: Deliver Q3 sales figures.' },
-            { node: 'agent-tools', pos: [370, 64], cls: 'think-agent', badge: ['ERR', 'badge-err'], text: 'Observes DB API 504 timeout.' },
-            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Adapts plan: checks backup CSV in cloud drive.' },
-            { node: 'agent-act', pos: [334, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Parses backup Q3 sheet & delivers summary.' }
+            { node: 'agent-perceive', pos: [91, 65], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: '👁️ Goal: Deliver Q3 sales figures.' },
+            { node: 'agent-tools', pos: [370, 65], cls: 'think-agent', badge: ['ERR', 'badge-err'], text: '🛠️ Observes DB API 504 timeout.' },
+            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: '🧠 Adapts plan: checks backup CSV in cloud drive.' },
+            { node: 'agent-act', pos: [334, 173], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: '🚀 Parses backup Q3 sheet & delivers summary.' }
+          ]
+        },
+        hybrid: {
+          steps: [
+            { node: 'hybrid-n1', pos: [58, 110], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '💬 Parses request for Q3 sales report.' },
+            { node: 'hybrid-n2', pos: [180, 110], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '✨ Maps intent to fixed /get-q3-sales connector.' },
+            { node: 'hybrid-n3', pos: [298, 110], cls: 'active-hybrid', badge: ['ERR', 'badge-err'], text: '🔀 Connector fails (504); cannot invent new tool path.' },
+            { node: 'hybrid-esc', pos: [368, 174], cls: 'active-hybrid', badge: ['HYBRID', 'badge-hybrid'], text: '🙋 Explains timeout clearly & opens support ticket.' }
           ]
         }
       }
@@ -889,22 +1105,22 @@
 
     const QUIZ = [
       {
-        q: 'A customer support widget replies with a preset menu whenever you type "pricing". Is this a Bot or an AI Agent?',
-        options: ['Traditional Bot', 'AI Agent'],
+        q: '🤖 A customer support widget replies with a preset menu whenever you type "pricing". Which is this?',
+        options: ['Traditional Bot', 'AI Agent', 'AI-Enabled Bot'],
         answer: 0,
-        explain: 'Correct! Matching a keyword to a fixed menu is classic rule-based Bot behavior.'
+        explain: 'Correct! Matching a keyword to a fixed menu is classic rule-based Traditional Bot behavior.'
       },
       {
-        q: 'A coding assistant reads a bug report, searches the repo, runs tests, sees a failure, and edits a second file to fix it. Bot or AI Agent?',
-        options: ['Traditional Bot', 'AI Agent'],
+        q: '🧠 A coding assistant reads a bug report, searches the repo, runs tests, sees a failure, and edits a second file to fix it. Which is this?',
+        options: ['Traditional Bot', 'AI Agent', 'AI-Enabled Bot'],
         answer: 1,
         explain: 'Spot on! Planning, using tools, observing errors, and adapting in a loop makes it an AI Agent.'
       },
       {
-        q: 'Which capability is the defining superpower of an AI Agent compared to a Bot?',
-        options: ['Faster keyword matching', 'Autonomous reasoning, tool use, and self-correction'],
-        answer: 1,
-        explain: 'Exactly! Bots are fast at fixed scripts, while Agents reason and adapt to achieve goals.'
+        q: '✨🤖 A support chatbot uses an LLM to understand messy user questions and answer from help docs, but follows a strict refund workflow. Which is this?',
+        options: ['Traditional Bot', 'AI Agent', 'AI-Enabled Bot'],
+        answer: 2,
+        explain: 'Exactly! Using AI for language & RAG inside a fixed, guardrailed workflow is an AI-Enabled Bot.'
       }
     ];
 
@@ -914,8 +1130,10 @@
 
     const botPacket = document.getElementById('botPacket');
     const agentPacket = document.getElementById('agentPacket');
+    const hybridPacket = document.getElementById('hybridPacket');
     const botLog = document.getElementById('botLog');
     const agentLog = document.getElementById('agentLog');
+    const hybridLog = document.getElementById('hybridLog');
     const promptText = document.getElementById('promptText');
     const promptType = document.getElementById('promptType');
 
@@ -926,7 +1144,7 @@
 
     function resetNodes() {
       document.querySelectorAll('.node-box').forEach((el) => {
-        el.classList.remove('active-bot', 'error-bot', 'active-agent', 'think-agent');
+        el.classList.remove('active-bot', 'error-bot', 'active-agent', 'think-agent', 'active-hybrid');
       });
     }
 
@@ -947,9 +1165,11 @@
       promptType.textContent = data.badge;
       botLog.innerHTML = '';
       agentLog.innerHTML = '';
+      hybridLog.innerHTML = '';
 
       botPacket.style.transform = 'translate(58px, 110px)';
-      agentPacket.style.transform = 'translate(92px, 64px)';
+      agentPacket.style.transform = 'translate(91px, 65px)';
+      hybridPacket.style.transform = 'translate(58px, 110px)';
 
       data.bot.steps.forEach((step, idx) => {
         const t = setTimeout(() => {
@@ -968,6 +1188,16 @@
           agentPacket.style.transform = `translate(${step.pos[0]}px, ${step.pos[1]}px)`;
           appendLog(agentLog, step.badge, step.text);
         }, idx * 780 + 220);
+        timers.push(t);
+      });
+
+      data.hybrid.steps.forEach((step, idx) => {
+        const t = setTimeout(() => {
+          const rect = document.querySelector(`#${step.node} .node-box`);
+          if (rect) rect.classList.add(step.cls);
+          hybridPacket.style.transform = `translate(${step.pos[0]}px, ${step.pos[1]}px)`;
+          appendLog(hybridLog, step.badge, step.text);
+        }, idx * 750 + 200);
         timers.push(t);
       });
     }
