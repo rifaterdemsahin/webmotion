@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot vs. AI Agent — Interactive Web Motion Explainer</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(15, 23, 42, 0.72);
+      --surface-solid: #0f172a;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --bot: #38bdf8;
+      --bot-dim: rgba(56, 189, 248, 0.15);
+      --bot-glow: rgba(56, 189, 248, 0.45);
+      --agent: #a855f7;
+      --agent-2: #34d399;
+      --agent-dim: rgba(168, 85, 247, 0.16);
+      --agent-glow: rgba(168, 85, 247, 0.48);
+      --danger: #fb7185;
+      --warn: #fbbf24;
+      --radius: 18px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Animated ambient background */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%);
+      animation: gridDrift 28s linear infinite;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.35;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+
+    .bg-orb.bot-orb {
+      width: 420px;
+      height: 420px;
+      background: var(--bot);
+      top: -120px;
+      left: -80px;
+    }
+
+    .bg-orb.agent-orb {
+      width: 460px;
+      height: 460px;
+      background: var(--agent);
+      bottom: -140px;
+      right: -100px;
+      animation-delay: -7s;
+    }
+
+    @keyframes gridDrift {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(44px, 44px, 0); }
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 28px) scale(1.1); }
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    /* Header / Hero Question */
+    .hero {
+      text-align: center;
+      padding: 24px 0 32px;
+      position: relative;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--bot), var(--agent));
+      box-shadow: 0 0 12px var(--agent-glow);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.65; }
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .word-bot {
+      color: var(--bot);
+      text-shadow: 0 0 28px var(--bot-glow);
+    }
+
+    .word-agent {
+      background: linear-gradient(135deg, #c084fc, var(--agent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px var(--agent-glow));
+    }
+
+    .subtitle {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* Scenario Selector Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .scenario-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scenario-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .scenario-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.22));
+      border-color: rgba(192, 132, 252, 0.65);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.22);
+    }
+
+    .replay-btn {
+      appearance: none;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.14);
+      color: #a7f3d0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .replay-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(52, 211, 153, 0.24);
+    }
+
+    /* Prompt Banner */
+    .prompt-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(12px);
+    }
+
+    .prompt-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .prompt-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .prompt-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    /* Split Simulation Arena */
+    .arena {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-bottom: 34px;
+    }
+
+    @media (max-width: 860px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel.bot-panel {
+      border-top: 3px solid var(--bot);
+    }
+
+    .panel.agent-panel {
+      border-top: 3px solid var(--agent);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-bot {
+      background: var(--bot-dim);
+      color: var(--bot);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .tag-agent {
+      background: var(--agent-dim);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+
+    /* SVG Motion Stage */
+    .stage-box {
+      background: rgba(6, 10, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      position: relative;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-svg {
+      width: 100%;
+      height: 230px;
+      overflow: visible;
+    }
+
+    /* SVG Animated Elements */
+    .track-line {
+      stroke: rgba(148, 163, 184, 0.25);
+      stroke-width: 3;
+      fill: none;
+    }
+
+    .track-flow {
+      stroke: var(--bot);
+      stroke-width: 3;
+      stroke-dasharray: 8 10;
+      fill: none;
+      opacity: 0.45;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    .agent-link {
+      stroke: rgba(168, 85, 247, 0.35);
+      stroke-width: 2.2;
+      stroke-dasharray: 6 6;
+      fill: none;
+      animation: dashFlow 2.2s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+
+    .node-box {
+      fill: #0f172a;
+      stroke: rgba(148, 163, 184, 0.35);
+      stroke-width: 1.8;
+      transition: stroke 0.3s ease, fill 0.3s ease, filter 0.3s ease;
+    }
+
+    .node-box.active-bot {
+      stroke: var(--bot);
+      fill: rgba(56, 189, 248, 0.16);
+      filter: drop-shadow(0 0 10px var(--bot-glow));
+    }
+
+    .node-box.error-bot {
+      stroke: var(--danger);
+      fill: rgba(251, 113, 133, 0.18);
+      filter: drop-shadow(0 0 12px rgba(251, 113, 133, 0.55));
+    }
+
+    .node-box.active-agent {
+      stroke: var(--agent-2);
+      fill: rgba(52, 211, 153, 0.16);
+      filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.55));
+    }
+
+    .node-box.think-agent {
+      stroke: var(--agent);
+      fill: rgba(168, 85, 247, 0.2);
+      filter: drop-shadow(0 0 14px var(--agent-glow));
+    }
+
+    .node-label {
+      fill: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .node-sub {
+      fill: #94a3b8;
+      font-size: 9px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .packet {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    /* Live Step Log */
+    .log-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 116px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.87rem;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(6px);
+      animation: logIn 0.35s ease forwards;
+    }
+
+    @keyframes logIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .badge-ok { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .badge-err { background: rgba(251, 113, 133, 0.2); color: #fda4af; }
+    .badge-think { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .badge-rule { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+    /* Comparison Matrix */
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    @media (max-width: 900px) {
+      .matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 540px) {
+      .matrix { grid-template-columns: 1fr; }
+    }
+
+    .trait-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .trait-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .trait-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: #f8fafc;
+    }
+
+    .trait-row {
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .trait-row strong.b { color: var(--bot); }
+    .trait-row strong.a { color: #c084fc; }
+
+    /* Interactive Question Quiz */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      backdrop-filter: blur(14px);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-progress {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .quiz-q {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+
+    .quiz-opt {
+      appearance: none;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--agent-2);
+      background: rgba(52, 211, 153, 0.16);
+      color: #a7f3d0;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--danger);
+      background: rgba(251, 113, 133, 0.16);
+      color: #fecdd3;
+    }
+
+    .quiz-feedback {
+      min-height: 44px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .next-q-btn {
+      appearance: none;
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      background: rgba(168, 85, 247, 0.2);
+      color: #f3e8ff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .next-q-btn.visible {
+      display: inline-block;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orb bot-orb"></div>
+  <div class="bg-orb agent-orb"></div>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill"><span class="dot"></span> Interactive AI Web Motion Explainer</div>
+      <h1>What is a <span class="word-bot">Bot</span> vs. an <span class="word-agent">AI Agent</span>?</h1>
+      <p class="subtitle">
+        A <strong>Bot</strong> follows a fixed script (<em>if X, then Y</em>). An <strong>AI Agent</strong> perceives a goal,
+        reasons through uncertainty, uses tools, and adapts its plan in a loop. Pick a scenario below to watch both in motion.
+      </p>
+
+      <div class="controls-bar" role="group" aria-label="Simulation scenarios">
+        <button class="scenario-btn active" data-scenario="simple">1. Simple FAQ ("Reset password")</button>
+        <button class="scenario-btn" data-scenario="complex">2. Multi-Step Goal ("Plan &amp; book trip")</button>
+        <button class="scenario-btn" data-scenario="error">3. Unexpected Obstacle ("API timeout")</button>
+        <button class="replay-btn" id="replayBtn" title="Replay animation">↻ Replay Motion</button>
+      </div>
+    </section>
+
+    <div class="prompt-banner">
+      <div>
+        <div class="prompt-label">Incoming User Request</div>
+        <div class="prompt-text" id="promptText">"How do I reset my password?"</div>
+      </div>
+      <div class="prompt-badge" id="promptType">Deterministic / Scripted</div>
+    </div>
+
+    <section class="arena">
+      <!-- BOT PANEL -->
+      <article class="panel bot-panel">
+        <div class="panel-header">
+          <div class="panel-title">🤖 Traditional Bot</div>
+          <span class="tag tag-bot">Rule-Based</span>
+        </div>
+
+        <div class="stage-box">
+          <svg class="stage-svg" viewBox="0 0 460 220" aria-label="Bot deterministic pipeline animation">
+            <path class="track-line" d="M 55 110 L 175 110 L 295 110 L 405 110" />
+            <path class="track-flow" d="M 55 110 L 175 110 L 295 110 L 405 110" />
+            <!-- Fallback branch -->
+            <path class="track-line" d="M 175 110 Q 175 175 295 175" stroke-dasharray="4 4" />
+
+            <!-- Nodes -->
+            <g id="bot-n1">
+              <rect class="node-box" x="20" y="84" width="76" height="52" rx="10" />
+              <text class="node-label" x="58" y="106">Trigger</text>
+              <text class="node-sub" x="58" y="122">Keyword</text>
+            </g>
+
+            <g id="bot-n2">
+              <rect class="node-box" x="137" y="84" width="84" height="52" rx="10" />
+              <text class="node-label" x="179" y="106">If / Else</text>
+              <text class="node-sub" x="179" y="122">Fixed Tree</text>
+            </g>
+
+            <g id="bot-n3">
+              <rect class="node-box" x="256" y="84" width="84" height="52" rx="10" />
+              <text class="node-label" x="298" y="106">Template</text>
+              <text class="node-sub" x="298" y="122">Canned Reply</text>
+            </g>
+
+            <g id="bot-n4">
+              <rect class="node-box" x="372" y="84" width="72" height="52" rx="10" />
+              <text class="node-label" x="408" y="106">Done</text>
+              <text class="node-sub" x="408" y="122">No Memory</text>
+            </g>
+
+            <g id="bot-err">
+              <rect class="node-box" x="248" y="150" width="118" height="46" rx="10" />
+              <text class="node-label" x="307" y="169">Fallback</text>
+              <text class="node-sub" x="307" y="184">"I didn't understand"</text>
+            </g>
+
+            <!-- Animated Signal Packet -->
+            <g id="botPacket" class="packet" style="transform: translate(58px, 110px)">
+              <circle r="9" fill="#38bdf8" opacity="0.28" />
+              <circle r="5" fill="#38bdf8" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="log-box" id="botLog"></div>
+      </article>
+
+      <!-- AI AGENT PANEL -->
+      <article class="panel agent-panel">
+        <div class="panel-header">
+          <div class="panel-title">🧠 AI Agent</div>
+          <span class="tag tag-agent">Goal-Driven Loop</span>
+        </div>
+
+        <div class="stage-box">
+          <svg class="stage-svg" viewBox="0 0 460 220" aria-label="AI Agent reasoning loop animation">
+            <!-- Reasoning loop links -->
+            <path class="agent-link" d="M 110 70 Q 230 22 350 70" />
+            <path class="agent-link" d="M 350 70 Q 400 130 330 175" />
+            <path class="agent-link" d="M 330 175 Q 230 205 130 175" />
+            <path class="agent-link" d="M 130 175 Q 60 130 110 70" />
+            <!-- Tool connections -->
+            <path class="agent-link" d="M 230 98 L 230 48" />
+            <path class="agent-link" d="M 230 98 L 155 135" />
+            <path class="agent-link" d="M 230 98 L 305 135" />
+
+            <!-- Center Brain -->
+            <g id="agent-brain">
+              <rect class="node-box" x="182" y="76" width="96" height="48" rx="14" />
+              <text class="node-label" x="230" y="96">LLM Brain</text>
+              <text class="node-sub" x="230" y="112">Reason &amp; Plan</text>
+            </g>
+
+            <!-- Outer Loop Nodes -->
+            <g id="agent-perceive">
+              <rect class="node-box" x="50" y="42" width="84" height="44" rx="10" />
+              <text class="node-label" x="92" y="60">Perceive</text>
+              <text class="node-sub" x="92" y="75">Context</text>
+            </g>
+
+            <g id="agent-tools">
+              <rect class="node-box" x="326" y="42" width="88" height="44" rx="10" />
+              <text class="node-label" x="370" y="60">Use Tools</text>
+              <text class="node-sub" x="370" y="75">APIs / Search</text>
+            </g>
+
+            <g id="agent-act">
+              <rect class="node-box" x="288" y="150" width="92" height="44" rx="10" />
+              <text class="node-label" x="334" y="168">Act &amp; Adapt</text>
+              <text class="node-sub" x="334" y="183">Retry / Pivot</text>
+            </g>
+
+            <g id="agent-memory">
+              <rect class="node-box" x="80" y="150" width="92" height="44" rx="10" />
+              <text class="node-label" x="126" y="168">Reflect</text>
+              <text class="node-sub" x="126" y="183">Memory</text>
+            </g>
+
+            <!-- Animated Agent Pulse -->
+            <g id="agentPacket" class="packet" style="transform: translate(92px, 64px)">
+              <circle r="10" fill="#a855f7" opacity="0.32" />
+              <circle r="5.5" fill="#34d399" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="log-box" id="agentLog"></div>
+      </article>
+    </section>
+
+    <!-- Core Differences Matrix -->
+    <section>
+      <h2 class="section-title">⚡ Core Differences at a Glance</h2>
+      <div class="matrix">
+        <div class="trait-card">
+          <h3>1. Decision Logic</h3>
+          <div class="trait-row"><strong class="b">Bot:</strong> Pre-written rules &amp; decision trees.</div>
+          <div class="trait-row"><strong class="a">Agent:</strong> Dynamic reasoning with an LLM.</div>
+        </div>
+        <div class="trait-card">
+          <h3>2. Autonomy</h3>
+          <div class="trait-row"><strong class="b">Bot:</strong> Executes one scripted step at a time.</div>
+          <div class="trait-row"><strong class="a">Agent:</strong> Plans multi-step workflows on its own.</div>
+        </div>
+        <div class="trait-card">
+          <h3>3. Tool Usage</h3>
+          <div class="trait-row"><strong class="b">Bot:</strong> Hardcoded webhooks only.</div>
+          <div class="trait-row"><strong class="a">Agent:</strong> Picks &amp; calls APIs, browsers, or code dynamically.</div>
+        </div>
+        <div class="trait-card">
+          <h3>4. Error Handling</h3>
+          <div class="trait-row"><strong class="b">Bot:</strong> Breaks or shows a fallback message.</div>
+          <div class="trait-row"><strong class="a">Agent:</strong> Observes the error and tries another path.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Question Check -->
+    <section class="quiz-card">
+      <div class="quiz-header">
+        <h2 class="section-title" style="margin-bottom: 0;">🎯 Quick Question: Bot or Agent?</h2>
+        <span class="quiz-progress" id="quizProgress">Question 1 of 3</span>
+      </div>
+      <div class="quiz-q" id="quizQuestion"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback">
+        <span id="quizFeedback">Choose an answer to test your intuition.</span>
+        <button class="next-q-btn" id="nextQuizBtn">Next Question →</button>
+      </div>
+    </section>
+
+    <footer>
+      Built with pure HTML, CSS &amp; SVG Web Motion • Bot vs. AI Agent Interactive Explainer
+    </footer>
+  </main>
+
+  <script>
+    const SCENARIOS = {
+      simple: {
+        prompt: '"How do I reset my password?"',
+        badge: 'Simple Deterministic Task',
+        bot: {
+          steps: [
+            { node: 'bot-n1', pos: [58, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: 'Matched keyword: "reset" + "password".' },
+            { node: 'bot-n2', pos: [179, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: 'Branch: IF password_reset -> Route #4.' },
+            { node: 'bot-n3', pos: [298, 110], cls: 'active-bot', badge: ['OK', 'badge-ok'], text: 'Sent canned link: /account/reset.' },
+            { node: 'bot-n4', pos: [408, 110], cls: 'active-bot', badge: ['OK', 'badge-ok'], text: 'Completed instantly in 12ms.' }
+          ]
+        },
+        agent: {
+          steps: [
+            { node: 'agent-perceive', pos: [92, 64], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Understands user intent: password recovery.' },
+            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Checks if user is already authenticated.' },
+            { node: 'agent-act', pos: [334, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Provides tailored reset link + 2FA tip.' }
+          ]
+        }
+      },
+      complex: {
+        prompt: '"Find a flight to Tokyo under $900, book it, and email my team."',
+        badge: 'Multi-Step Autonomous Goal',
+        bot: {
+          steps: [
+            { node: 'bot-n1', pos: [58, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: 'Received 3-part natural language goal.' },
+            { node: 'bot-n2', pos: [179, 110], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'No single rule matches flight + budget + email.' },
+            { node: 'bot-err', pos: [307, 173], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'Stopped: "Sorry, I can only help with one topic."' }
+          ]
+        },
+        agent: {
+          steps: [
+            { node: 'agent-perceive', pos: [92, 64], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Decomposes goal into 3 sub-tasks + budget constraint.' },
+            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Plans sequence: Search -> Filter -> Book -> Email.' },
+            { node: 'agent-tools', pos: [370, 64], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Calls Flight API ($840 found) & Calendar API.' },
+            { node: 'agent-act', pos: [334, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Books ticket and drafts confirmation email.' },
+            { node: 'agent-memory', pos: [126, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Stores itinerary in memory & notifies team.' }
+          ]
+        }
+      },
+      error: {
+        prompt: '"Fetch Q3 sales report" (Primary database API times out)',
+        badge: 'Unexpected Failure Recovery',
+        bot: {
+          steps: [
+            { node: 'bot-n1', pos: [58, 110], cls: 'active-bot', badge: ['RULE', 'badge-rule'], text: 'Triggered fixed /get-q3-sales webhook.' },
+            { node: 'bot-n2', pos: [179, 110], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'HTTP 504 Timeout from primary DB.' },
+            { node: 'bot-err', pos: [307, 173], cls: 'error-bot', badge: ['ERR', 'badge-err'], text: 'Crashed with unhandled error state.' }
+          ]
+        },
+        agent: {
+          steps: [
+            { node: 'agent-perceive', pos: [92, 64], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Goal: Deliver Q3 sales figures.' },
+            { node: 'agent-tools', pos: [370, 64], cls: 'think-agent', badge: ['ERR', 'badge-err'], text: 'Observes DB API 504 timeout.' },
+            { node: 'agent-brain', pos: [230, 100], cls: 'think-agent', badge: ['THINK', 'badge-think'], text: 'Adapts plan: checks backup CSV in cloud drive.' },
+            { node: 'agent-act', pos: [334, 172], cls: 'active-agent', badge: ['OK', 'badge-ok'], text: 'Parses backup Q3 sheet & delivers summary.' }
+          ]
+        }
+      }
+    };
+
+    const QUIZ = [
+      {
+        q: 'A customer support widget replies with a preset menu whenever you type "pricing". Is this a Bot or an AI Agent?',
+        options: ['Traditional Bot', 'AI Agent'],
+        answer: 0,
+        explain: 'Correct! Matching a keyword to a fixed menu is classic rule-based Bot behavior.'
+      },
+      {
+        q: 'A coding assistant reads a bug report, searches the repo, runs tests, sees a failure, and edits a second file to fix it. Bot or AI Agent?',
+        options: ['Traditional Bot', 'AI Agent'],
+        answer: 1,
+        explain: 'Spot on! Planning, using tools, observing errors, and adapting in a loop makes it an AI Agent.'
+      },
+      {
+        q: 'Which capability is the defining superpower of an AI Agent compared to a Bot?',
+        options: ['Faster keyword matching', 'Autonomous reasoning, tool use, and self-correction'],
+        answer: 1,
+        explain: 'Exactly! Bots are fast at fixed scripts, while Agents reason and adapt to achieve goals.'
+      }
+    ];
+
+    let currentScenario = 'simple';
+    let timers = [];
+    let quizIdx = 0;
+
+    const botPacket = document.getElementById('botPacket');
+    const agentPacket = document.getElementById('agentPacket');
+    const botLog = document.getElementById('botLog');
+    const agentLog = document.getElementById('agentLog');
+    const promptText = document.getElementById('promptText');
+    const promptType = document.getElementById('promptType');
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function resetNodes() {
+      document.querySelectorAll('.node-box').forEach((el) => {
+        el.classList.remove('active-bot', 'error-bot', 'active-agent', 'think-agent');
+      });
+    }
+
+    function appendLog(container, badgeInfo, text) {
+      const item = document.createElement('div');
+      item.className = 'log-item';
+      item.innerHTML = `<span class="log-badge ${badgeInfo[1]}">${badgeInfo[0]}</span><span>${text}</span>`;
+      container.appendChild(item);
+    }
+
+    function runSimulation(key) {
+      clearTimers();
+      resetNodes();
+      currentScenario = key;
+      const data = SCENARIOS[key];
+
+      promptText.textContent = data.prompt;
+      promptType.textContent = data.badge;
+      botLog.innerHTML = '';
+      agentLog.innerHTML = '';
+
+      botPacket.style.transform = 'translate(58px, 110px)';
+      agentPacket.style.transform = 'translate(92px, 64px)';
+
+      data.bot.steps.forEach((step, idx) => {
+        const t = setTimeout(() => {
+          const rect = document.querySelector(`#${step.node} .node-box`);
+          if (rect) rect.classList.add(step.cls);
+          botPacket.style.transform = `translate(${step.pos[0]}px, ${step.pos[1]}px)`;
+          appendLog(botLog, step.badge, step.text);
+        }, idx * 720 + 180);
+        timers.push(t);
+      });
+
+      data.agent.steps.forEach((step, idx) => {
+        const t = setTimeout(() => {
+          const rect = document.querySelector(`#${step.node} .node-box`);
+          if (rect) rect.classList.add(step.cls);
+          agentPacket.style.transform = `translate(${step.pos[0]}px, ${step.pos[1]}px)`;
+          appendLog(agentLog, step.badge, step.text);
+        }, idx * 780 + 220);
+        timers.push(t);
+      });
+    }
+
+    document.querySelectorAll('.scenario-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scenario-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        runSimulation(btn.dataset.scenario);
+      });
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      runSimulation(currentScenario);
+    });
+
+    // Quiz logic
+    const quizProgress = document.getElementById('quizProgress');
+    const quizQuestion = document.getElementById('quizQuestion');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizFeedback = document.getElementById('quizFeedback');
+    const nextQuizBtn = document.getElementById('nextQuizBtn');
+
+    function renderQuiz() {
+      const q = QUIZ[quizIdx];
+      quizProgress.textContent = `Question ${quizIdx + 1} of ${QUIZ.length}`;
+      quizQuestion.textContent = q.q;
+      quizFeedback.textContent = 'Choose an answer to test your intuition.';
+      nextQuizBtn.classList.remove('visible');
+      quizOptions.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          const allBtns = quizOptions.querySelectorAll('.quiz-opt');
+          allBtns.forEach((b) => (b.disabled = true));
+          if (i === q.answer) {
+            btn.classList.add('correct');
+            quizFeedback.textContent = q.explain;
+          } else {
+            btn.classList.add('wrong');
+            allBtns[q.answer].classList.add('correct');
+            quizFeedback.textContent = `Not quite — ${q.explain}`;
+          }
+          nextQuizBtn.textContent = quizIdx < QUIZ.length - 1 ? 'Next Question →' : 'Restart Quiz ↻';
+          nextQuizBtn.classList.add('visible');
+        });
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    nextQuizBtn.addEventListener('click', () => {
+      quizIdx = (quizIdx + 1) % QUIZ.length;
+      renderQuiz();
+    });
+
+    // Start initial motion & quiz
+    runSimulation('simple');
+    renderQuiz();
+  </script>
+</body>
+</html>
